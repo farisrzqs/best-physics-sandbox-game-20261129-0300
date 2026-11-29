@@ -1,12 +1,16 @@
 // Deterministic screenshot staging behind ?shot=collapse|build|flight|challenge.
 // Each scene loads a real preset, runs the real physics for a fixed number
 // of steps, freezes on the best moment and flags readiness for capture.
+// Cameras sit low and close so the cover shot reads at thumbnail size:
+// explosion flash mid-air, dust still flying, a cannon ball on its trail.
 import * as THREE from 'three';
+import { createPartMesh, partById } from './parts.js';
 
 function stepMany(physics, effects, tools, steps) {
   for (let i = 0; i < steps; i += 1) {
     physics.step();
     tools.updateExplosions(1 / 60);
+    effects.trackFastBodies(physics.records);
     effects.update(1 / 60);
   }
   physics.syncMeshes();
@@ -20,7 +24,7 @@ function findExplosive(physics) {
 }
 
 export function stageShot(name, context) {
-  const { physics, spawner, presets, tools, effects, cameraRig, challenges } = context;
+  const { physics, spawner, presets, tools, effects, cameraRig, challenges, scene, materials } = context;
 
   if (name === 'build') {
     const golden = presets.loadPreset('bridge');
@@ -30,8 +34,21 @@ export function stageShot(name, context) {
     spawner.spawnPart('crate', { x: -5.4, y: 1.52, z: 2.4 }, -0.15);
     spawner.spawnPart('plank', { x: -5.4, y: 2.18, z: 2.4 }, 0);
     spawner.spawnPart('rubber-ball', { x: -3.8, y: 0.5, z: 3.1 }, 0);
+    // A crate pinned in mid-air shows the freeze tool at work.
+    const floating = spawner.spawnPart('crate', { x: -5.4, y: 3.6, z: 2.4 }, 0.2);
+    if (floating) tools.setFrozen(floating, true);
     stepMany(physics, effects, tools, 25);
-    cameraRig.setView(new THREE.Vector3(0, 1.6, 0), -0.85, 1.0, 17);
+    // The placement ghost, hovering where the next click would drop it.
+    if (scene && materials) {
+      const ghost = createPartMesh(partById('crate'), materials);
+      ghost.material = materials.ghostOk;
+      ghost.castShadow = false;
+      ghost.receiveShadow = false;
+      ghost.position.set(-3.9, 2.4, 2.4);
+      ghost.rotation.y = 0.4;
+      scene.add(ghost);
+    }
+    cameraRig.setView(new THREE.Vector3(-0.6, 1.5, 0.4), -0.82, 1.12, 15.5);
     return 'build';
   }
 
@@ -53,7 +70,7 @@ export function stageShot(name, context) {
     spawner.spawnPart('crate', { x: 2.6, y: 1.52, z: 1.4 }, -0.2);
     spawner.spawnPart('barrel', { x: 3.8, y: 0.55, z: -1.2 }, 0);
     stepMany(physics, effects, tools, 20);
-    cameraRig.setView(new THREE.Vector3(-1.4, 2.1, 0), -1.02, 1.12, 11.5);
+    cameraRig.setView(new THREE.Vector3(-1.2, 2.0, 0), -1.0, 1.16, 11);
     return 'flight';
   }
 
@@ -69,7 +86,7 @@ export function stageShot(name, context) {
     const ball = spawner.spawnCannonBall({ x: -7, y: 4.6, z: 5 }, { x: 10, y: -0.6, z: -6 });
     if (ball) ball.body.setLinvel({ x: 10, y: -0.6, z: -6 }, true);
     stepMany(physics, effects, tools, 190);
-    cameraRig.setView(new THREE.Vector3(0, 1.4, -0.6), -0.7, 1.02, 17.5);
+    cameraRig.setView(new THREE.Vector3(0, 1.3, -0.6), -0.68, 1.12, 16.5);
     return 'challenge';
   }
 
@@ -81,7 +98,9 @@ export function stageShot(name, context) {
   if (wallBarrel) tools.explodeNow(wallBarrel);
   const ball = spawner.spawnCannonBall({ x: -7, y: 5.2, z: 5 }, { x: 9, y: -1.2, z: -5.5 });
   if (ball) ball.body.setLinvel({ x: 9, y: -1.2, z: -5.5 }, true);
-  stepMany(physics, effects, tools, 36);
-  cameraRig.setView(new THREE.Vector3(0, 1.8, -0.4), -0.62, 0.98, 16.5);
+  // Freeze mid-collapse: dust and smoke still in the air, towers coming
+  // down, cannon ball riding its trail toward the wreckage.
+  stepMany(physics, effects, tools, 24);
+  cameraRig.setView(new THREE.Vector3(0, 1.7, -0.4), -0.6, 1.16, 15.5);
   return 'collapse';
 }
