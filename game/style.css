@@ -1,0 +1,337 @@
+/* Toppleworks workshop chrome: dark steel panels, amber accents, flat edges.
+   The 3D view fills the window; every control floats over it so screenshots
+   show the game and its toolbar together. */
+
+:root {
+  --steel-950: #14171c;
+  --steel-900: #1b1f26;
+  --steel-800: #242a33;
+  --steel-700: #323b47;
+  --line: #3d4654;
+  --ink: #e8ecf1;
+  --muted: #9aa5b3;
+  --amber: #e8a33d;
+  --amber-ink: #1a1206;
+  --danger: #d64541;
+  --ok: #7fb069;
+  --panel-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--steel-950);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: 14px;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--steel-800);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+button:hover { background: var(--steel-700); }
+button:focus-visible, input:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+button.is-active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--amber-ink);
+  font-weight: 600;
+}
+
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 8px 14px;
+  background: rgba(20, 23, 28, 0.92);
+  border-bottom: 2px solid var(--line);
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark { width: 30px; height: 30px; color: var(--amber); flex: none; }
+.brand h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.brand p { margin: 0; color: var(--muted); font-size: 12px; }
+
+.meters {
+  display: flex;
+  gap: 16px;
+  margin: 0 0 0 auto;
+}
+.meters div { text-align: right; }
+.meters dt {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.meters dd {
+  margin: 0;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gravity-control {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.gravity-control output { color: var(--ink); font-family: Consolas, monospace; }
+.gravity-control input { width: 110px; accent-color: var(--amber); }
+
+#sidepanel {
+  position: fixed;
+  top: 60px;
+  left: 10px;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9;
+  max-height: calc(100% - 196px);
+  overflow-y: auto;
+}
+
+.panel-block {
+  background: rgba(27, 31, 38, 0.94);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--panel-shadow);
+  padding: 8px;
+}
+.panel-block h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber);
+}
+.panel-note p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+.preset-list { display: flex; flex-direction: column; gap: 5px; }
+.preset-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  text-align: left;
+  padding: 5px 9px;
+}
+.preset-button small { color: var(--muted); font-size: 11px; }
+.preset-button.is-active small { color: var(--amber-ink); }
+
+.challenge-list { display: flex; flex-direction: column; gap: 6px; }
+.challenge {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 8px;
+  background: var(--steel-800);
+}
+.challenge.is-done { border-color: var(--ok); }
+.challenge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+.challenge-name { font-weight: 600; font-size: 13px; }
+.challenge-stars { color: var(--amber); letter-spacing: 1px; font-size: 13px; }
+.challenge-goal { margin: 2px 0 4px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.challenge-progress {
+  height: 6px;
+  background: var(--steel-950);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.challenge-progress-bar {
+  height: 100%;
+  width: 0%;
+  background: var(--amber);
+}
+.challenge-status { margin: 4px 0 0; font-size: 11px; color: var(--muted); font-family: Consolas, monospace; }
+
+#hintbar {
+  position: fixed;
+  left: 50%;
+  bottom: 132px;
+  transform: translateX(-50%);
+  max-width: min(720px, calc(100% - 280px));
+  padding: 6px 14px;
+  background: rgba(20, 23, 28, 0.9);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: center;
+  z-index: 9;
+  pointer-events: none;
+}
+
+#toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  font-weight: 600;
+  border-radius: 4px;
+  box-shadow: var(--panel-shadow);
+  z-index: 20;
+}
+
+#toolbar {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  padding: 8px 12px;
+  background: rgba(27, 31, 38, 0.95);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--panel-shadow);
+  z-index: 10;
+  max-width: calc(100% - 20px);
+}
+
+.toolbar-group { display: flex; flex-direction: column; gap: 5px; }
+.toolbar-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.part-list, .tool-list { display: flex; gap: 5px; }
+
+.part-button, .tool-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 58px;
+  padding: 6px 6px 5px;
+  font-size: 11px;
+  line-height: 1.15;
+}
+.part-button svg, .tool-button svg { width: 22px; height: 22px; }
+.part-button .key, .tool-button .key {
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+.part-button.is-active .key, .tool-button.is-active .key { color: var(--amber-ink); }
+
+.snap-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.snap-toggle input { accent-color: var(--amber); width: 16px; height: 16px; }
+
+#help-overlay, #loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 12, 15, 0.72);
+  z-index: 30;
+  padding: 16px;
+}
+#help-overlay[hidden], #loading[hidden] { display: none; }
+
+.help-card, .loading-card {
+  background: var(--steel-900);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--amber);
+  border-radius: 6px;
+  box-shadow: var(--panel-shadow);
+  max-width: 620px;
+  width: 100%;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  padding: 20px 22px;
+}
+.help-card h2, .loading-card h2 { margin: 0 0 10px; }
+.help-card p { line-height: 1.5; color: var(--ink); }
+
+.controls-table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+.controls-table th, .controls-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.controls-table th { width: 150px; color: var(--amber); font-weight: 600; }
+
+kbd {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  background: var(--steel-700);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+@media (max-width: 900px) {
+  #sidepanel { display: none; }
+  .brand p { display: none; }
+  #hintbar { max-width: calc(100% - 20px); }
+}
