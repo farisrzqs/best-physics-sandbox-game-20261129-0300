@@ -4,11 +4,11 @@ import * as THREE from 'three';
 
 export function createOrbitCamera(canvas) {
   const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 220);
-  const target = new THREE.Vector3(0, 1.2, 0);
+  const target = new THREE.Vector3(0, 1.7, 0);
   const goalTarget = target.clone();
   let azimuth = -0.65;
-  let polar = 1.02;
-  let distance = 19;
+  let polar = 1.04;
+  let distance = 21.5;
   let goalAzimuth = azimuth;
   let goalPolar = polar;
   let goalDistance = distance;
