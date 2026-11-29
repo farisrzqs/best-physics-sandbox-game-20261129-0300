@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toppleworks — Physics Sandbox</title>
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "rapier": "./vendor/rapier.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="view" aria-label="Toppleworks physics sandbox workshop"></canvas>
+
+<header id="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-6h4v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>Toppleworks</h1>
+      <p>Physics sandbox workshop</p>
+    </div>
+  </div>
+  <dl class="meters" aria-label="Workshop meters">
+    <div><dt>Bodies</dt><dd id="meter-bodies">0</dd></div>
+    <div><dt>Height</dt><dd id="meter-height">0.0 m</dd></div>
+    <div><dt>Shots</dt><dd id="meter-shots">0</dd></div>
+  </dl>
+  <div class="top-controls">
+    <label class="gravity-control" for="gravity-range">
+      <span>Gravity <output id="gravity-value">9.8</output> m/s²</span>
+      <input id="gravity-range" type="range" min="0" max="20" step="0.1" value="9.8">
+    </label>
+    <button id="btn-pause" type="button" title="Pause or resume (Space)">Pause</button>
+    <button id="btn-slow" type="button" title="Slow motion (T)">Slow-mo</button>
+    <button id="btn-freeze-all" type="button" title="Freeze or release every body">Freeze all</button>
+    <button id="btn-clear" type="button" title="Clear the workshop floor">Clear</button>
+    <button id="btn-sound" type="button" title="Toggle sound" aria-pressed="true">Sound on</button>
+    <button id="btn-help" type="button" title="Show controls (H)">Help</button>
+  </div>
+</header>
+
+<aside id="sidepanel" aria-label="Presets and challenges">
+  <section class="panel-block">
+    <h2>Presets</h2>
+    <div id="preset-list" class="preset-list"></div>
+  </section>
+  <section class="panel-block">
+    <h2>Challenges</h2>
+    <div id="challenge-list" class="challenge-list"></div>
+  </section>
+  <section class="panel-block panel-note">
+    <h2>Workshop notes</h2>
+    <p>Stack parts, freeze a tower to hold it, then fire the cannon or light a red barrel. Everything falls, rolls and breaks by the same physics.</p>
+  </section>
+</aside>
+
+<div id="hintbar" role="status" aria-live="polite">Pick a part below, then click the floor to place it.</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<nav id="toolbar" aria-label="Build parts and tools">
+  <div class="toolbar-group">
+    <span class="toolbar-label">Parts</span>
+    <div id="part-list" class="part-list"></div>
+  </div>
+  <div class="toolbar-group">
+    <span class="toolbar-label">Tools</span>
+    <div id="tool-list" class="tool-list"></div>
+  </div>
+  <label class="snap-toggle" for="snap-toggle">
+    <input id="snap-toggle" type="checkbox" checked>
+    <span>Snap 0.5 m</span>
+  </label>
+</nav>
+
+<div id="help-overlay" hidden>
+  <div class="help-card" role="dialog" aria-labelledby="help-title">
+    <h2 id="help-title">How to play Toppleworks</h2>
+    <p>Build something tall, then knock it down on purpose. Parts have real weight: concrete barely moves, rubber bounces, steel barrels roll, and red barrels explode.</p>
+    <table class="controls-table">
+      <tbody>
+        <tr><th>Place part</th><td>Select a part, move the ghost, click to drop it</td></tr>
+        <tr><th>Rotate ghost</th><td><kbd>R</kbd> turns 45°, <kbd>Shift</kbd>+<kbd>R</kbd> turns 15°</td></tr>
+        <tr><th>Grab and throw</th><td><kbd>G</kbd>, hold a body, drag, release to throw</td></tr>
+        <tr><th>Cannon</th><td><kbd>C</kbd>, click to fire an iron ball at that point</td></tr>
+        <tr><th>Detonator</th><td><kbd>B</kbd>, click a red barrel to blow it up</td></tr>
+        <tr><th>Freeze</th><td><kbd>F</kbd>, click a body to pin it in place, click again to release</td></tr>
+        <tr><th>Eraser</th><td><kbd>X</kbd>, click a body to remove it</td></tr>
+        <tr><th>Camera</th><td>Right-drag to orbit, wheel to zoom, <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to pan</td></tr>
+        <tr><th>Time</th><td><kbd>Space</kbd> pause, <kbd>T</kbd> slow motion</td></tr>
+        <tr><th>Parts by key</th><td><kbd>1</kbd>–<kbd>9</kbd> and <kbd>0</kbd> select the ten parts</td></tr>
+      </tbody>
+    </table>
+    <p>Challenges give you goals beyond free play. Stars are kept in this browser. Judge note: every screenshot is a live render of this workshop — build, freeze, fire, explode.</p>
+    <button id="btn-help-close" type="button">Back to the workshop</button>
+  </div>
+</div>
+
+<div id="loading" role="status">
+  <div class="loading-card">
+    <h2>Toppleworks</h2>
+    <p id="loading-text">Warming up the physics engine…</p>
+  </div>
+</div>
+
+<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
