@@ -56,6 +56,9 @@ async function boot() {
   const physics = await createPhysicsWorld((contact) => {
     effects.spawnImpactDust(contact.position, contact.magnitude);
     const kind = contact.record && contact.record.part ? contact.record.part.kind : 'wood';
+    if (kind === 'steel' || kind === 'iron' || kind === 'barrel' || kind === 'explosive') {
+      effects.spawnImpactSparks(contact.position, contact.magnitude);
+    }
     sound.playImpact(kind, contact.magnitude);
     if (contact.magnitude > 9000) effects.addShake(Math.min(0.3, contact.magnitude / 60000));
     if (toolsRef) toolsRef.checkBarrelImpacts(contact);
@@ -77,7 +80,11 @@ async function boot() {
   const presets = createPresets(spawner, tools);
   const challenges = createChallenges(physics, scene, materials, (id, earned) => {
     const names = { golden: 'Topple the Golden Crate', demolition: 'Demolition Crew', skyhigh: 'Sky High', ringshot: 'Ring Shot' };
-    ui.showToast(`${names[id] || id} complete — ${earned} star${earned > 1 ? 's' : ''}!`);
+    // Staged screenshots keep the toast only on the challenge shot, where
+    // it tells the story; the cover stays clean.
+    if (!shotName || shotName === 'challenge') {
+      ui.showToast(`${names[id] || id} complete — ${earned} star${earned > 1 ? 's' : ''}!`, shotName ? 60000 : undefined);
+    }
     ui.announce(`${names[id] || id} complete with ${earned} stars.`);
     sound.playSuccess();
   });
@@ -115,6 +122,7 @@ async function boot() {
   function setSlowMotion(next) {
     slowMotion = next;
     document.getElementById('btn-slow').classList.toggle('is-active', slowMotion);
+    document.body.classList.toggle('slowmo-on', slowMotion);
   }
 
   document.getElementById('gravity-range').addEventListener('input', (event) => {
@@ -252,18 +260,24 @@ async function boot() {
   };
 
   if (shotName) {
-    stageShot(shotName, { physics, spawner, presets, tools, effects, cameraRig, challenges });
-    const highest = physics.highestPoint();
-    ui.updateMeters(physics.count(), highest, tools.shots());
-    ui.updateChallenges(challenges.evaluate(0, tools.shots(), highest), (id) => challenges.starsFor(id));
-    ui.setHint(hintForSelection());
+    stageShot(shotName, { physics, spawner, presets, tools, effects, cameraRig, challenges, scene, materials });
     loadingOverlay.hidden = true;
     let painted = 0;
     function paintShot() {
       renderer.render(scene, cameraRig.camera);
       painted += 1;
-      if (painted < 3) requestAnimationFrame(paintShot);
-      else window.__shotReady = true;
+      if (painted < 3) {
+        requestAnimationFrame(paintShot);
+        return;
+      }
+      // Evaluate after the warm-up paints so a challenge toast is still
+      // on screen when the capture happens.
+      const highest = physics.highestPoint();
+      ui.updateMeters(physics.count(), highest, tools.shots());
+      ui.updateChallenges(challenges.evaluate(0, tools.shots(), highest), (id) => challenges.starsFor(id));
+      ui.setHint(hintForSelection());
+      renderer.render(scene, cameraRig.camera);
+      window.__shotReady = true;
     }
     requestAnimationFrame(paintShot);
     return;
@@ -289,8 +303,10 @@ async function boot() {
       }
       if (steps >= 4) accumulator = 0;
       physics.syncMeshes();
+      effects.trackFastBodies(physics.records);
       effects.update(frameDt);
     }
+    if (workshop.update) workshop.update(frameDt);
     if (!selectedToolId && pointerInside && !cameraRig.isOrbiting()) {
       builder.updateGhost(cameraRig.camera, pointerX, pointerY, selectedPartId, physics.records);
     } else if (selectedToolId) {
