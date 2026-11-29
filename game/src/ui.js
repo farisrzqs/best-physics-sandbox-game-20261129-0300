@@ -23,6 +23,7 @@ export function createUI(callbacks) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'part-button';
+    button.dataset.kind = part.material || part.kind;
     button.title = `${part.label} (${part.key})`;
     button.innerHTML = `${part.icon}<span>${part.label}</span><span class="key">${part.key}</span>`;
     button.addEventListener('click', () => callbacks.onSelectPart(part.id));
@@ -88,11 +89,11 @@ export function createUI(callbacks) {
     hintBar.textContent = text;
   }
 
-  function showToast(text) {
+  function showToast(text, durationMs) {
     toast.textContent = text;
     toast.hidden = false;
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2600);
+    toastTimer = window.setTimeout(() => { toast.hidden = true; }, durationMs || 4200);
   }
 
   function announce(text) {
@@ -112,7 +113,13 @@ export function createUI(callbacks) {
       if (!elements || !result) continue;
       elements.bar.style.width = `${Math.round(result.progress * 100)}%`;
       elements.status.textContent = result.status;
-      elements.stars.textContent = starText(starsFor(challenge.id));
+      const stars = starText(starsFor(challenge.id));
+      if (elements.stars.textContent !== stars) {
+        elements.stars.textContent = stars;
+        elements.stars.classList.remove('star-pop');
+        void elements.stars.offsetWidth;
+        elements.stars.classList.add('star-pop');
+      }
       elements.card.classList.toggle('is-done', result.done);
     }
   }

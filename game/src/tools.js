@@ -3,6 +3,7 @@
 // they never touch raw physics handles outside this file.
 import * as THREE from 'three';
 import { frozenVariant } from './materials.js';
+import { partMaterialKey } from './parts.js';
 
 export const TOOL_DEFS = [
   { id: 'grab', label: 'Grab', key: 'G', hint: 'Hold a body to lift it. Move fast and release to throw.', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V5.5a1.5 1.5 0 0 1 3 0V10m0-5.5v-1a1.5 1.5 0 0 1 3 0V10m0-6.5a1.5 1.5 0 0 1 3 0V11m0-5a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-5-3L4 13a1.6 1.6 0 0 1 2.6-1.6L7 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' },
@@ -53,7 +54,7 @@ export function createTools(context) {
     } else {
       record.body.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
       const part = record.part;
-      const base = part && materials[part.kind] ? materials[part.kind] : materials.steel;
+      const base = part && materials[partMaterialKey(part)] ? materials[partMaterialKey(part)] : materials.steel;
       record.mesh.material = base.clone();
       record.body.wakeUp();
     }
@@ -61,7 +62,8 @@ export function createTools(context) {
 
   function toggleFreeze(record) {
     setFrozen(record, !record.frozen);
-    sound.playClick();
+    if (record.frozen) sound.playFreeze();
+    else sound.playClick();
     return record.frozen;
   }
 
